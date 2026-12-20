@@ -43,18 +43,20 @@ select{background:#0f1218;border:1px solid var(--line);border-radius:10px;min-he
 #scroller{height:100%;overflow-y:hidden;-webkit-mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent)}
 #text{position:relative;padding:45% 20px 70%;font-weight:700;white-space:pre-wrap;text-align:center;text-shadow:0 1px 3px #000;color:rgba(255,255,255,.55)}
 #text span.d{color:#fff}
-#text span.c{color:#ffd23f}
 #readline{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 36%);height:2px;background:rgba(255,59,92,.55);pointer-events:none}
 #hud{position:absolute;left:0;right:0;bottom:0;padding:12px 16px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(transparent,rgba(0,0,0,.75))}
 #hud .bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
-#zoomRow{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:14px}
-#zoomRow input{flex:1;width:auto}
+#tools{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:14px}
+#tools input{flex:1;width:auto}
 #rec{width:76px;height:76px;border-radius:50%;background:#fff;padding:0;display:grid;place-items:center}
 #rec i{display:block;width:58px;height:58px;border-radius:50%;background:var(--acc);transition:all .2s}
 #rec.on i{width:30px;height:30px;border-radius:8px}
 #time{position:absolute;top:calc(env(safe-area-inset-top) + 42% + 8px);left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);padding:4px 12px;border-radius:20px;font-variant-numeric:tabular-nums;font-size:15px}
 #time.on{background:var(--acc)}
 #count{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:800;text-shadow:0 4px 20px #000;pointer-events:none}
+#cue{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;text-shadow:0 3px 14px #000}
+#cue b{display:block;font-size:84px;line-height:1;font-weight:800;color:#ffd23f}
+#cue span{font-size:17px;font-weight:700}
 .side{width:90px}
 
 #result{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px);gap:12px}
@@ -77,9 +79,9 @@ select{background:#0f1218;border:1px solid var(--line);border-radius:10px;min-he
     <label class="row">파일 사이 쉬는 시간
       <select id="gap">
         <option value="0">없음</option>
-        <option value="0.5" selected>0.5초</option>
         <option value="1">1초</option>
-        <option value="2">2초</option>
+        <option value="2" selected>2초</option>
+        <option value="3">3초</option>
       </select>
     </label>
     <div id="total">음성 메모(.m4a), mp3, 소리가 든 영상을 고르세요. ▲▼로 재생 순서를 바꿀 수 있어요.</div>
@@ -101,7 +103,22 @@ select{background:#0f1218;border:1px solid var(--line);border-radius:10px;min-he
   </div>
 
   <div class="card">
-    <h2>③ 촬영 옵션</h2>
+    <h2>③ 카운트다운</h2>
+    <label class="row">시작 전 3초 카운트다운 <input id="useCount" type="checkbox" checked></label>
+    <label class="row">다음 파일·긴 쉼 전에 카운트다운 <input id="useCue" type="checkbox" checked></label>
+    <label class="row">긴 쉼 기준
+      <select id="cueThr">
+        <option value="1">1초 이상</option>
+        <option value="1.5" selected>1.5초 이상</option>
+        <option value="2">2초 이상</option>
+      </select>
+    </label>
+    <div class="note">쉬는 동안 화면 가운데에 "다음 파일 3·2·1" 또는 "다음 문장 2·1"이 떠요. 카운트다운은 영상에 찍히지 않아요.</div>
+  </div>
+
+
+  <div class="card">
+    <h2>④ 촬영 옵션</h2>
     <label class="row">화면 비율
       <select id="aspect">
         <option value="wide">넓게 3:4 (덜 가까움)</option>
@@ -109,7 +126,6 @@ select{background:#0f1218;border:1px solid var(--line);border-radius:10px;min-he
       </select>
     </label>
     <label class="row">녹음 소리를 영상에 넣기 <input id="mixAudio" type="checkbox" checked></label>
-    <label class="row">시작 전 3초 카운트다운 <input id="useCount" type="checkbox" checked></label>
     <label class="row">녹음 끝나면 자동 정지 <input id="autoStop" type="checkbox" checked></label>
     <div class="note">'녹음 소리를 영상에 넣기'를 켜면 원본 녹음이 깨끗하게 영상에 들어가요. 마이크는 쓰지 않아요.</div>
   </div>
@@ -122,9 +138,12 @@ select{background:#0f1218;border:1px solid var(--line);border-radius:10px;min-he
   <video id="cam" playsinline muted autoplay></video>
   <div id="prompt"><div id="scroller"><div id="text"></div></div><div id="readline"></div></div>
   <div id="time">00:00</div>
+  <div id="cue" class="hide"><b></b><span></span></div>
   <div id="count" class="hide"></div>
   <div id="hud">
-    <div id="zoomRow" class="hide">확대 <input id="zoom" type="range" step="0.1"></div>
+    <div id="tools">
+      <span id="zoomWrap" class="hide" style="display:flex;flex:1;align-items:center;gap:8px">확대 <input id="zoom" type="range" step="0.1"></span>
+    </div>
     <div class="bar">
       <button id="back" class="side">설정</button>
       <button id="rec" aria-label="녹화"><i></i></button>
@@ -145,18 +164,18 @@ select{background:#0f1218;border:1px solid var(--line);border-radius:10px;min-he
 <script>
 {
 const $ = id => document.getElementById(id);
-const S = {files:[], buf:null, ctx:null, stream:null, rec:null, chunks:[], src:null, t0:0, raf:0,
+const S = {files:[], buf:null, bounds:[], segs:null, cues:[], ctx:null, stream:null, rec:null, chunks:[], src:null, t0:0, raf:0,
            busy:false, blob:null, ext:'mp4', practice:false, times:null, spans:[], done:-1, y:0};
 
 const fmt = s => { s = Math.max(0, Math.floor(s)); return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); };
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-// 대본 기억
+// 설정 기억
 try { const s = localStorage.getItem('lipsync_script'); if (s) $('script').value = s; } catch(e){}
 let syncTimer = 0;
 $('script').addEventListener('input', () => {
   try { localStorage.setItem('lipsync_script', $('script').value); } catch(e){}
-  clearTimeout(syncTimer); syncTimer = setTimeout(analyze, 500);
+  clearTimeout(syncTimer); syncTimer = setTimeout(align, 500);
 });
 
 const syncMode = () => {
@@ -166,6 +185,7 @@ const syncMode = () => {
 };
 $('mode').addEventListener('change', syncMode); syncMode();
 $('lead').addEventListener('input', () => $('leadVal').textContent = ($('lead').value/10).toFixed(1) + '초');
+$('cueThr').addEventListener('change', buildCues);
 
 /* ---------- 1. 녹음 파일 여러 개 ---------- */
 $('audioFile').addEventListener('change', async e => {
@@ -207,14 +227,14 @@ $('gap').addEventListener('change', merge);
 
 // 여러 파일을 하나로 이어 붙이기 (모노)
 function merge(){
-  if (!S.files.length) { S.buf = null; $('go').disabled = true; $('total').textContent = '파일을 추가해 주세요.'; return; }
+  if (!S.files.length) { S.buf = null; S.segs = null; S.cues = []; $('go').disabled = true; $('total').textContent = '파일을 추가해 주세요.'; return; }
   const sr = S.ctx.sampleRate, gap = Math.round(+$('gap').value * sr);
   let len = 0;
   S.files.forEach((f,i) => len += f.buf.length + (i ? gap : 0));
   const out = S.ctx.createBuffer(1, len, sr), o = out.getChannelData(0);
-  let pos = 0;
+  let pos = 0; S.bounds = [];
   S.files.forEach((f,i) => {
-    if (i) pos += gap;
+    if (i) { pos += gap; S.bounds.push(pos / sr); }
     const ch = f.buf.numberOfChannels, n = f.buf.length;
     for (let c = 0; c < ch; c++) {
       const d = f.buf.getChannelData(c);
@@ -225,10 +245,12 @@ function merge(){
   S.buf = out;
   $('go').disabled = false;
   $('total').textContent = `총 ${S.files.length}개 · ${fmt(out.duration)} (순서대로 이어서 재생돼요)`;
-  analyze();
+  S.segs = speechSegments(out);
+  buildCues();
+  align();
 }
 
-/* ---------- 2. 음성 구간 분석 → 대본 글자 타이밍 ---------- */
+/* ---------- 2. 음성 구간 분석 ---------- */
 function speechSegments(buf){
   const d = buf.getChannelData(0), sr = buf.sampleRate, hop = Math.round(sr * 0.02);
   const n = Math.floor(d.length / hop), rms = new Float32Array(n);
@@ -242,7 +264,6 @@ function speechSegments(buf){
   const floor = q(0.1), hi = q(0.9);
   const thr = floor + (hi - floor) * 0.18;
   const on = Array.from(rms, v => v > thr);
-  // 짧은 끊김(0.16초 미만)은 말하는 중으로, 아주 짧은 소리(0.08초 미만)는 잡음으로 처리
   const fill = (val, maxLen) => {
     let i = 0;
     while (i < n) {
@@ -262,29 +283,39 @@ function speechSegments(buf){
   return segs;
 }
 
+// 다음 파일·긴 쉼 카운트다운 구간
+function buildCues(){
+  S.cues = [];
+  if (!S.segs || !S.segs.length) return;
+  const thr = +$('cueThr').value;
+  const isFile = (a,b) => S.bounds.some(x => x > a - 0.15 && x < b + 0.15);
+  S.segs.forEach((s,k) => {
+    const a = k ? S.segs[k-1][1] : 0, g = s[0] - a, f = k > 0 && isFile(a, s[0]);
+    if (k === 0 ? g >= thr : (f || g >= thr)) S.cues.push({a, b:s[0], f});
+  });
+}
+
 const isSyl = ch => /[\p{L}\p{N}]/u.test(ch);
 const isBreak = ch => /[.!?,…。\n]/.test(ch);
 
-function analyze(){
-  const text = $('script').value;
+// 대본 글자 ↔ 녹음 타이밍 맞추기
+function align(){
+  const text = $('script').value, segs = S.segs;
   S.times = null;
   if (!S.buf || !text.trim()) { $('syncInfo').textContent = '녹음에서 말하는 구간과 쉬는 구간을 찾아 대본 글자와 맞춰요.'; return; }
-  const segs = speechSegments(S.buf);
-  if (!segs.length) { $('syncInfo').textContent = '녹음에서 목소리를 찾지 못했어요.'; return; }
+  if (!segs || !segs.length) { $('syncInfo').textContent = '녹음에서 목소리를 찾지 못했어요.'; return; }
   const chars = [...text];
   const syl = []; chars.forEach((c,i) => isSyl(c) && syl.push(i));
   const N = syl.length;
   if (!N) return;
 
-  // 말하는 시간 누적표 (쉬는 구간은 건너뜀)
   const cum = [0]; segs.forEach(s => cum.push(cum[cum.length-1] + (s[1]-s[0])));
   const T = cum[cum.length-1];
-  const toAbs = a => { // 누적 말하기 시간 → 실제 시간
+  const toAbs = a => {
     for (let k = 0; k < segs.length; k++) if (a <= cum[k+1]) return segs[k][0] + (a - cum[k]);
     return segs[segs.length-1][1];
   };
 
-  // 문장 끝(마침표·쉼표·줄바꿈) 뒤 음절 위치
   const bounds = [];
   let sIdx = 0;
   chars.forEach((c,i) => {
@@ -292,11 +323,9 @@ function analyze(){
     if (isBreak(c) && sIdx > 0 && sIdx < N && bounds[bounds.length-1] !== sIdx) bounds.push(sIdx);
   });
 
-  // 쉬는 구간(0.2초 이상) 목록: 말하기 누적시간 기준 위치
   const pauses = [];
   for (let k = 0; k < segs.length-1; k++) if (segs[k+1][0] - segs[k][1] >= 0.2) pauses.push({a:cum[k+1], len:segs[k+1][0]-segs[k][1]});
 
-  // 문장 끝을 가까운 쉬는 구간에 맞춤 (앵커)
   const anchors = [[0, 0]]; let pi = 0;
   const win = Math.max(1.2, T * 0.08);
   for (const b of bounds) {
@@ -311,13 +340,11 @@ function analyze(){
   }
   anchors.push([N, T]);
 
-  // 앵커 사이 음절을 고르게 배치
   const sylT = new Float32Array(N);
   for (let k = 0; k < anchors.length-1; k++) {
     const [b0, a0] = anchors[k], [b1, a1] = anchors[k+1];
     for (let j = b0; j < b1; j++) sylT[j] = toAbs(a0 + (j - b0 + 0.5) / (b1 - b0) * (a1 - a0));
   }
-  // 글자마다 시간 (공백·문장부호는 다음 음절 시간)
   const times = new Float32Array(chars.length);
   let nx = N - 1;
   for (let i = chars.length - 1; i >= 0; i--) {
@@ -342,8 +369,8 @@ async function openCamera(){
   if (caps.zoom && caps.zoom.max > caps.zoom.min) {
     z.min = caps.zoom.min; z.max = Math.min(caps.zoom.max, caps.zoom.min * 4); z.value = caps.zoom.min;
     try { await tr.applyConstraints({advanced:[{zoom:caps.zoom.min}]}); } catch(e){}
-    $('zoomRow').classList.remove('hide');
-  } else $('zoomRow').classList.add('hide');
+    $('zoomWrap').classList.remove('hide');
+  } else $('zoomWrap').classList.add('hide');
   S.camAspect = $('aspect').value;
 }
 $('zoom').addEventListener('input', () => {
@@ -361,6 +388,7 @@ function buildText(){
 function resetText(){
   S.spans.forEach(s => s.className = '');
   S.done = -1; S.y = 0; $('scroller').scrollTop = 0;
+  $('cue').classList.add('hide');
 }
 
 $('go').addEventListener('click', async () => {
@@ -370,18 +398,22 @@ $('go').addEventListener('click', async () => {
     if (!S.stream || S.camAspect !== $('aspect').value) await openCamera();
     $('cam').srcObject = S.stream;
     await $('cam').play().catch(()=>{});
-    if (!S.times) analyze();
-    buildText();
-    $('time').textContent = '00:00 / ' + fmt(S.buf.duration);
-    $('setup').classList.add('hide'); $('stage').classList.remove('hide');
   } catch(err) {
     $('setupMsg').textContent = '카메라를 켤 수 없어요. Safari 주소창의 가가(aA) → 웹사이트 설정 → 카메라를 허용으로 바꿔 주세요.';
+    return;
   }
+  if (!S.times) align();
+  buildText();
+  $('time').textContent = '00:00 / ' + fmt(S.buf.duration);
+  $('setup').classList.add('hide'); $('stage').classList.remove('hide');
 });
 
-$('back').addEventListener('click', () => { if (S.busy) return; $('stage').classList.add('hide'); $('setup').classList.remove('hide'); });
+$('back').addEventListener('click', () => {
+  if (S.busy) return;
+  $('stage').classList.add('hide'); $('setup').classList.remove('hide');
+});
 
-/* ---------- 재생 중 스크롤 ---------- */
+/* ---------- 재생 중 스크롤 + 카운트다운 ---------- */
 function readY(){
   return $('readline').getBoundingClientRect().top - $('scroller').getBoundingClientRect().top;
 }
@@ -392,8 +424,7 @@ function tick(){
     let lo = 0, hi = S.times.length - 1, cur = -1;
     while (lo <= hi) { const m = (lo+hi) >> 1; if (S.times[m] <= tl) { cur = m; lo = m+1; } else hi = m-1; }
     if (cur > S.done) { for (let i = S.done + 1; i <= cur; i++) S.spans[i].className = 'd'; S.done = cur; }
-    const nextI = Math.min(S.spans.length - 1, cur + 1);
-    const sp = S.spans[nextI];
+    const sp = S.spans[Math.min(S.spans.length - 1, cur + 1)];
     const target = sp.offsetTop + $('text').offsetTop - readY();
     S.y += (target - S.y) * 0.12;
     sc.scrollTop = S.y;
@@ -402,6 +433,14 @@ function tick(){
   } else {
     sc.scrollTop = Math.min(1, t / d) * (sc.scrollHeight - sc.clientHeight);
   }
+  // 다음 파일·긴 쉼 카운트다운
+  const cue = $('cue');
+  const c = $('useCue').checked && S.cues.find(c => t >= c.a && t < c.b && c.b - c.a >= 0.8);
+  if (c && c.b - t <= 3.5) {
+    cue.children[0].textContent = Math.ceil(c.b - t);
+    cue.children[1].textContent = c.f ? '다음 파일' : '다음 문장';
+    cue.classList.remove('hide');
+  } else cue.classList.add('hide');
   $('time').textContent = fmt(t) + ' / ' + fmt(d);
   S.raf = requestAnimationFrame(tick);
 }
@@ -457,6 +496,7 @@ function stopAll(){
   cancelAnimationFrame(S.raf);
   try { S.src && (S.src.onended = null, S.src.stop()); } catch(e){}
   $('rec').classList.remove('on'); $('time').classList.remove('on');
+  $('cue').classList.add('hide');
   $('rec').disabled = false; $('practice').disabled = false; $('back').disabled = false;
   $('practice').textContent = '연습';
   if (!S.practice && S.rec && S.rec.state !== 'inactive') S.rec.stop();
