@@ -102,6 +102,7 @@ select{background:#0f1218;border:1px solid var(--line);border-radius:10px;min-he
     <label class="row" id="leadRow">대본 미리 보여주기 <input id="lead" type="range" min="0" max="10" value="3"><span class="val" id="leadVal">0.3초</span></label>
     <label class="row hide" id="speedRow">스크롤 속도 <input id="speed" type="range" min="10" max="150" value="45"></label>
     <div class="note" id="syncInfo">녹음에서 말하는 구간과 쉬는 구간을 찾아 대본 글자와 맞춰요.</div>
+    <div class="note">어긋나는 곳이 있으면: 연습이나 촬영 중에 <b>지금 들리는 글자를 톡 누르세요.</b> 그 글자부터 뒤쪽 대본이 바로 다시 맞춰져요. 고친 타이밍은 대본이나 파일을 바꾸기 전까지 유지돼요.</div>
   </div>
 
   <div class="card">
@@ -307,7 +308,54 @@ function buildCues(){
   });
 }
 
+// 글자마다 '소리 내는 길이' 무게: 한글 1, 숫자는 읽는 음절 수(2,450 → 이천사백오십 = 6), % = 퍼센트(3) …
+function sinoCount(intStr){
+  let s = intStr.replace(/^0+/, '');
+  if (!s) return 1;                                   // 영
+  const groups = []; while (s.length) { groups.unshift(s.slice(-4)); s = s.slice(0, -4); }
+  let cnt = 0;
+  groups.forEach((g, gi) => {
+    const v = g.padStart(4, '0'); let gc = 0;
+    for (let p = 0; p < 4; p++) { const d = +v[p]; if (!d) continue; gc += p < 3 ? (d === 1 ? 1 : 2) : 1; }
+    const big = groups.length - 1 - gi;               // 만·억·조
+    if (gc && big) { gc += 1; if (big === 1 && v === '0001') gc -= 1; }
+    cnt += gc;
+  });
+  return cnt || 1;
+}
+function charWeights(chars){
+  const n = chars.length, w = new Float32Array(n), sep = new Uint8Array(n);
+  const isD = c => c >= '0' && c <= '9';
+  for (let i = 0; i < n; ) {
+    const c = chars[i];
+    if (isD(c)) {                                     // 숫자 덩어리: 2,450 / 3.5 / 1,234.56
+      let j = i, intS = '', frac = '', dot = false; const digits = [];
+      while (j < n) {
+        const ch = chars[j];
+        if (isD(ch)) { digits.push(j); if (dot) frac += ch; else intS += ch; j++; }
+        else if (ch === ',' && !dot && isD(chars[j+1] || '')) { sep[j] = 1; j++; }
+        else if (ch === '.' && !dot && isD(chars[j+1] || '')) { sep[j] = 1; dot = true; j++; }
+        else break;
+      }
+      const syl = sinoCount(intS) + (frac ? 1 + frac.length : 0);
+      digits.forEach(k => w[k] = syl / digits.length);
+      i = j; continue;
+    }
+    if (c === '%') { w[i] = /[pP]/.test(chars[i+1] || '') ? 6 : 3; if (/[pP]/.test(chars[i+1] || '')) sep[i+1] = 1; i++; continue; }
+    if (sep[i]) { i++; continue; }
+    if (/[A-Za-z]/.test(c)) {                         // 영어: 짧은 대문자 약자(SK)는 글자마다, 단어는 대략
+      let j = i; while (j < n && /[A-Za-z]/.test(chars[j])) j++;
+      const word = chars.slice(i, j).join(''), per = (word.length <= 3 && word === word.toUpperCase()) ? 1.5 : 0.6;
+      for (let k = i; k < j; k++) w[k] = per;
+      i = j; continue;
+    }
+    if (/[\p{L}\p{N}]/u.test(c)) w[i] = 1;
+    i++;
+  }
+  return {w, sep};
+}
 const isSyl = ch => /[\p{L}\p{N}]/u.test(ch);
+
 
 // 문장 끝·쉼표·줄바꿈 ↔ 녹음의 쉬는 지점을 가장 자연스럽게 짝짓기 (동적 계획법)
 // - 쉬는 지점을 건너뛰면 비용, 문장 끝과 긴 쉼이 만나면 보너스
@@ -352,23 +400,26 @@ function dpAnchors(br, pa, N, T){
 }
 
 // 대본 한 덩어리(chars[cs..ce)) ↔ 녹음 구간(segs) 맞추기
-function alignChunk(chars, cs, ce, segs, times){
-  const syl = []; for (let i = cs; i < ce; i++) if (isSyl(chars[i])) syl.push(i);
-  const N = syl.length;
-  if (!N || !segs.length) return {n:N, p:0, a:0};
+function alignChunk(chars, cs, ce, segs, times, cw){
+  const units = [], pos = []; let N = 0;
+  for (let i = cs; i < ce; i++) if (cw.w[i] > 0) { units.push(i); pos.push(N); N += cw.w[i]; }
+  const U = units.length;
+  if (!U || !segs.length) return {n:0, p:0, a:0};
   const cum = [0]; segs.forEach(s => cum.push(cum[cum.length-1] + (s[1]-s[0])));
   const T = cum[cum.length-1];
   const toAbs = a => {
     for (let k = 0; k < segs.length; k++) if (a <= cum[k+1]) return segs[k][0] + (a - cum[k]);
     return segs[segs.length-1][1];
   };
-  const br = []; let si = 0;
+  // 끊어 읽는 자리 (숫자 속 쉼표·소수점은 제외)
+  const br = []; let ui = 0;
   for (let i = cs; i < ce; i++) {
-    while (si < N && syl[si] < i) si++;
-    const c = chars[i], w = c === '\n' ? 3 : /[.!?…。]/.test(c) ? 2 : /[,，、]/.test(c) ? 1 : 0;
-    if (w && si > 0 && si < N) {
-      const last = br[br.length-1];
-      if (last && last.s === si) last.w = Math.max(last.w, w); else br.push({s:si, w});
+    while (ui < U && units[ui] < i) ui++;
+    if (cw.sep[i]) continue;
+    const c = chars[i], wt = c === '\n' ? 3 : /[.!?…。]/.test(c) ? 2 : /[,，、]/.test(c) ? 1 : 0;
+    if (wt && ui > 0 && ui < U) {
+      const s = pos[ui], last = br[br.length-1];
+      if (last && last.s === s) last.w = Math.max(last.w, wt); else br.push({s, w:wt});
     }
   }
   const pa = [];
@@ -377,17 +428,18 @@ function alignChunk(chars, cs, ce, segs, times){
     if (g >= 0.2) pa.push({a:cum[k+1], len:g, f:S.bounds.some(x => x > segs[k][1] - 0.15 && x < segs[k+1][0] + 0.15)});
   }
   const anchors = dpAnchors(br, pa, N, T);
-  const sylT = new Float32Array(N);
-  for (let k = 0; k < anchors.length-1; k++) {
+  const ut = new Float32Array(U); let k = 0;
+  for (let u = 0; u < U; u++) {
+    while (k < anchors.length - 2 && pos[u] >= anchors[k+1][0]) k++;
     const [b0, a0] = anchors[k], [b1, a1] = anchors[k+1];
-    for (let j = b0; j < b1; j++) sylT[j] = toAbs(a0 + (j - b0) / (b1 - b0) * (a1 - a0) + 0.001);
+    ut[u] = toAbs(a0 + (b1 > b0 ? (pos[u] - b0) / (b1 - b0) : 0) * (a1 - a0) + 0.001);
   }
-  let nx = N - 1;
+  let nx = U - 1;
   for (let i = ce - 1; i >= cs; i--) {
-    while (nx > 0 && syl[nx-1] >= i) nx--;
-    times[i] = syl[nx] >= i ? sylT[nx] : sylT[N-1];
+    while (nx > 0 && units[nx-1] >= i) nx--;
+    times[i] = units[nx] >= i ? ut[nx] : ut[U-1];
   }
-  return {n:N, p:pa.length, a:anchors.length-2};
+  return {n:Math.round(N), p:pa.length, a:anchors.length-2};
 }
 
 // 빈 줄로 나뉜 대본 덩어리
@@ -414,13 +466,14 @@ function align(){
   S.times = null;
   if (!S.buf || !text.trim()) { $('syncInfo').textContent = '녹음에서 말하는 구간과 쉬는 구간을 찾아 대본 글자와 맞춰요. 파일이 여러 개면 대본도 파일마다 빈 줄 한 줄로 나눠 주세요.'; return; }
   if (!S.segs || !S.segs.length) { $('syncInfo').textContent = '녹음에서 목소리를 찾지 못했어요.'; return; }
-  const chars = [...text], times = new Float32Array(chars.length).fill(-1);
+  const chars = [...text], times = new Float32Array(chars.length).fill(-1), cw = charWeights(chars);
   const blocks = splitBlocks(chars);
   const perFile = S.files.length > 1 && blocks.length === S.files.length && S.regionSegs.every(g => g.length);
   const st = {n:0, p:0, a:0};
   const add = r => { st.n += r.n; st.p += r.p; st.a += r.a; };
-  if (perFile) blocks.forEach((b,k) => add(alignChunk(chars, b[0], b[1], S.regionSegs[k], times)));
-  else add(alignChunk(chars, 0, chars.length, S.segs, times));
+  if (perFile) blocks.forEach((b,k) => add(alignChunk(chars, b[0], b[1], S.regionSegs[k], times, cw)));
+  else add(alignChunk(chars, 0, chars.length, S.segs, times, cw));
+  S.blockEnds = perFile ? blocks.map(b => b[1]) : [chars.length];
   // 덩어리 사이 빈 줄 등은 다음 글자 시간으로, 시간은 앞으로만 흐르게
   let carry = S.buf.duration;
   for (let i = chars.length - 1; i >= 0; i--) { if (times[i] < 0) times[i] = carry; else carry = times[i]; }
@@ -541,6 +594,21 @@ function tick(){
   $('time').textContent = fmt(t) + ' / ' + fmt(d);
   S.raf = requestAnimationFrame(tick);
 }
+
+// 재생 중에 지금 들리는 글자를 누르면, 그 글자부터 이 덩어리 끝까지 타이밍을 지금에 맞춤
+$('text').addEventListener('click', e => {
+  const sp = e.target.closest('span');
+  if (!S.busy || !S.times || !sp) return;
+  const idx = S.spans.indexOf(sp); if (idx < 0 || idx >= S.times.length) return;
+  const now = S.ctx.currentTime - S.t0, d = now - S.times[idx];
+  const end = (S.blockEnds || [S.times.length]).find(x => x > idx) || S.times.length;
+  const limit = end < S.times.length ? S.times[end] : Infinity;
+  for (let i = idx; i < end; i++) S.times[i] = Math.min(Math.max(S.times[i] + d, i ? S.times[i-1] : 0), limit);
+  const tl = now + $('lead').value / 10;
+  S.done = -1;
+  S.spans.forEach((x, i) => { const on = i < S.times.length && S.times[i] <= tl; x.className = on ? 'd' : ''; if (on) S.done = i; });
+  sp.style.outline = '2px solid #ffd23f'; setTimeout(() => sp.style.outline = '', 400);
+});
 
 function playAudio(toRecorder){
   const src = S.ctx.createBufferSource();
