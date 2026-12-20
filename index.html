@@ -15,7 +15,6 @@ button:disabled{opacity:.4}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* 설정 화면 */
 #setup{position:fixed;inset:0;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 24px)}
 #setup h1{font-size:30px;line-height:1.1;margin:0 0 6px}
 #setup p.sub{color:var(--dim);margin:0 0 20px}
@@ -23,22 +22,33 @@ button:disabled{opacity:.4}
 .card h2{font-size:16px;margin:0 0 10px}
 label.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0}
 textarea{width:100%;min-height:180px;background:#0f1218;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;resize:vertical}
-input[type=file]{width:100%;font-size:15px}
-input[type=range]{width:55%}
+input[type=range]{width:52%}
+input[type=checkbox]{width:24px;height:24px}
 select{background:#0f1218;border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 8px;font-size:16px}
-#fileInfo{color:var(--dim);font-size:14px;margin-top:6px}
+.note{color:var(--dim);font-size:13px;margin-top:8px}
 #go{width:100%;font-size:18px;min-height:54px}
-.note{color:var(--dim);font-size:13px;margin-top:10px}
+.pick{display:block;text-align:center;line-height:44px;border-radius:12px;background:#252b36;font-weight:600}
+.pick input{display:none}
+#files{list-style:none;margin:10px 0 0;padding:0}
+#files li{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+#files li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+#files li b{color:var(--dim);font-weight:400;font-size:13px;margin-right:4px}
+#files li button{min-height:36px;padding:0 10px;font-size:14px}
+#total{font-size:14px;color:var(--dim);margin-top:6px}
+.val{color:var(--dim);font-size:13px;width:3.5em;text-align:end}
 
-/* 촬영 화면 */
 #stage{position:fixed;inset:0;background:#000}
-#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-#prompt{position:absolute;left:0;right:0;top:0;height:42%;padding-top:env(safe-area-inset-top);background:linear-gradient(rgba(0,0,0,.78) 70%,rgba(0,0,0,0));overflow:hidden}
-#scroller{height:100%;overflow-y:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
-#scroller::-webkit-scrollbar{display:none}
-#text{padding:45% 20px 60%;font-weight:700;white-space:pre-wrap;text-align:center;text-shadow:0 1px 3px #000}
-#readline{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 34%);height:2px;background:rgba(255,59,92,.6);pointer-events:none}
-#hud{position:absolute;left:0;right:0;bottom:0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
+#prompt{position:absolute;left:0;right:0;top:0;height:42%;padding-top:env(safe-area-inset-top);background:linear-gradient(rgba(0,0,0,.8) 72%,rgba(0,0,0,0));overflow:hidden}
+#scroller{height:100%;overflow-y:hidden;-webkit-mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent)}
+#text{position:relative;padding:45% 20px 70%;font-weight:700;white-space:pre-wrap;text-align:center;text-shadow:0 1px 3px #000;color:rgba(255,255,255,.55)}
+#text span.d{color:#fff}
+#text span.c{color:#ffd23f}
+#readline{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 36%);height:2px;background:rgba(255,59,92,.55);pointer-events:none}
+#hud{position:absolute;left:0;right:0;bottom:0;padding:12px 16px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(transparent,rgba(0,0,0,.75))}
+#hud .bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#zoomRow{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:14px}
+#zoomRow input{flex:1;width:auto}
 #rec{width:76px;height:76px;border-radius:50%;background:#fff;padding:0;display:grid;place-items:center}
 #rec i{display:block;width:58px;height:58px;border-radius:50%;background:var(--acc);transition:all .2s}
 #rec.on i{width:30px;height:30px;border-radius:8px}
@@ -47,7 +57,6 @@ select{background:#0f1218;border:1px solid var(--line);border-radius:10px;min-he
 #count{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:800;text-shadow:0 4px 20px #000;pointer-events:none}
 .side{width:90px}
 
-/* 결과 화면 */
 #result{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px);gap:12px}
 #result video{flex:1;width:100%;min-height:0;background:#000;border-radius:14px;object-fit:contain}
 #result .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -57,35 +66,51 @@ select{background:#0f1218;border:1px solid var(--line);border-radius:10px;min-he
 </head>
 <body>
 
-<!-- 1. 설정 -->
 <section id="setup">
   <h1>립싱크 프롬프터</h1>
   <p class="sub">대본을 보면서 내 녹음을 틀고, 립싱크 영상을 한 번에 찍어요.</p>
 
   <div class="card">
-    <h2>① 녹음 파일</h2>
-    <input id="audioFile" type="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.mp4,.mov">
-    <div id="fileInfo">음성 메모(.m4a), mp3, 또는 소리가 든 영상을 고르세요.</div>
+    <h2>① 녹음 파일 (여러 개 가능)</h2>
+    <label class="pick">+ 파일 추가<input id="audioFile" type="file" multiple accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.mp4,.mov"></label>
+    <ul id="files"></ul>
+    <label class="row">파일 사이 쉬는 시간
+      <select id="gap">
+        <option value="0">없음</option>
+        <option value="0.5" selected>0.5초</option>
+        <option value="1">1초</option>
+        <option value="2">2초</option>
+      </select>
+    </label>
+    <div id="total">음성 메모(.m4a), mp3, 소리가 든 영상을 고르세요. ▲▼로 재생 순서를 바꿀 수 있어요.</div>
   </div>
 
   <div class="card">
     <h2>② 대본</h2>
-    <textarea id="script" placeholder="여기에 대본을 붙여 넣으세요."></textarea>
+    <textarea id="script" placeholder="여기에 대본을 붙여 넣으세요. 녹음과 같은 내용이어야 속도가 잘 맞아요."></textarea>
     <label class="row">글자 크기 <input id="fontSize" type="range" min="20" max="56" value="32"></label>
     <label class="row">스크롤 방식
       <select id="mode">
-        <option value="auto">녹음 길이에 맞춰 자동</option>
+        <option value="sync">음성에 맞춰 자동 (추천)</option>
         <option value="manual">직접 속도 정하기</option>
       </select>
     </label>
-    <label class="row" id="speedRow">스크롤 속도 <input id="speed" type="range" min="10" max="150" value="45"></label>
+    <label class="row" id="leadRow">대본 미리 보여주기 <input id="lead" type="range" min="0" max="10" value="3"><span class="val" id="leadVal">0.3초</span></label>
+    <label class="row hide" id="speedRow">스크롤 속도 <input id="speed" type="range" min="10" max="150" value="45"></label>
+    <div class="note" id="syncInfo">녹음에서 말하는 구간과 쉬는 구간을 찾아 대본 글자와 맞춰요.</div>
   </div>
 
   <div class="card">
     <h2>③ 촬영 옵션</h2>
-    <label class="row">녹음 소리를 영상에 넣기 <input id="mixAudio" type="checkbox" checked style="width:24px;height:24px"></label>
-    <label class="row">시작 전 3초 카운트다운 <input id="useCount" type="checkbox" checked style="width:24px;height:24px"></label>
-    <label class="row">녹음 끝나면 자동 정지 <input id="autoStop" type="checkbox" checked style="width:24px;height:24px"></label>
+    <label class="row">화면 비율
+      <select id="aspect">
+        <option value="wide">넓게 3:4 (덜 가까움)</option>
+        <option value="tall">세로 9:16</option>
+      </select>
+    </label>
+    <label class="row">녹음 소리를 영상에 넣기 <input id="mixAudio" type="checkbox" checked></label>
+    <label class="row">시작 전 3초 카운트다운 <input id="useCount" type="checkbox" checked></label>
+    <label class="row">녹음 끝나면 자동 정지 <input id="autoStop" type="checkbox" checked></label>
     <div class="note">'녹음 소리를 영상에 넣기'를 켜면 원본 녹음이 깨끗하게 영상에 들어가요. 마이크는 쓰지 않아요.</div>
   </div>
 
@@ -93,20 +118,21 @@ select{background:#0f1218;border:1px solid var(--line);border-radius:10px;min-he
   <div class="note" id="setupMsg"></div>
 </section>
 
-<!-- 2. 촬영 -->
 <section id="stage" class="hide">
   <video id="cam" playsinline muted autoplay></video>
   <div id="prompt"><div id="scroller"><div id="text"></div></div><div id="readline"></div></div>
   <div id="time">00:00</div>
   <div id="count" class="hide"></div>
   <div id="hud">
-    <button id="back" class="side">설정</button>
-    <button id="rec" aria-label="녹화"><i></i></button>
-    <button id="practice" class="side">연습</button>
+    <div id="zoomRow" class="hide">확대 <input id="zoom" type="range" step="0.1"></div>
+    <div class="bar">
+      <button id="back" class="side">설정</button>
+      <button id="rec" aria-label="녹화"><i></i></button>
+      <button id="practice" class="side">연습</button>
+    </div>
   </div>
 </section>
 
-<!-- 3. 결과 -->
 <section id="result" class="hide">
   <video id="out" playsinline controls></video>
   <div id="msg"></div>
@@ -119,64 +145,263 @@ select{background:#0f1218;border:1px solid var(--line);border-radius:10px;min-he
 <script>
 {
 const $ = id => document.getElementById(id);
-const S = {buf:null, ctx:null, stream:null, rec:null, chunks:[], src:null, t0:0, raf:0, busy:false, blob:null, ext:'mp4', practice:false};
-
-// 대본 기억하기
-try { const s = localStorage.getItem('lipsync_script'); if (s) $('script').value = s; } catch(e){}
-$('script').addEventListener('input', () => { try { localStorage.setItem('lipsync_script', $('script').value); } catch(e){} });
-
-const syncMode = () => $('speedRow').classList.toggle('hide', $('mode').value !== 'manual');
-$('mode').addEventListener('change', syncMode); syncMode();
+const S = {files:[], buf:null, ctx:null, stream:null, rec:null, chunks:[], src:null, t0:0, raf:0,
+           busy:false, blob:null, ext:'mp4', practice:false, times:null, spans:[], done:-1, y:0};
 
 const fmt = s => { s = Math.max(0, Math.floor(s)); return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); };
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-// 1. 녹음 파일 읽기
-$('audioFile').addEventListener('change', async e => {
-  const f = e.target.files[0]; if (!f) return;
-  $('fileInfo').textContent = '불러오는 중…'; $('go').disabled = true;
-  try {
-    S.ctx = S.ctx || new (window.AudioContext || window.webkitAudioContext)();
-    const ab = await f.arrayBuffer();
-    S.buf = await new Promise((ok, no) => S.ctx.decodeAudioData(ab, ok, no));
-    $('fileInfo').textContent = f.name + ' · ' + fmt(S.buf.duration);
-    $('go').disabled = false;
-  } catch(err) {
-    S.buf = null;
-    $('fileInfo').textContent = '이 파일은 읽을 수 없어요. 다른 형식(m4a, mp3, mp4)으로 시도해 보세요.';
-  }
+// 대본 기억
+try { const s = localStorage.getItem('lipsync_script'); if (s) $('script').value = s; } catch(e){}
+let syncTimer = 0;
+$('script').addEventListener('input', () => {
+  try { localStorage.setItem('lipsync_script', $('script').value); } catch(e){}
+  clearTimeout(syncTimer); syncTimer = setTimeout(analyze, 500);
 });
 
-// 2. 카메라 켜기
+const syncMode = () => {
+  const m = $('mode').value;
+  $('speedRow').classList.toggle('hide', m !== 'manual');
+  $('leadRow').classList.toggle('hide', m !== 'sync');
+};
+$('mode').addEventListener('change', syncMode); syncMode();
+$('lead').addEventListener('input', () => $('leadVal').textContent = ($('lead').value/10).toFixed(1) + '초');
+
+/* ---------- 1. 녹음 파일 여러 개 ---------- */
+$('audioFile').addEventListener('change', async e => {
+  const list = [...e.target.files].sort((a,b) => a.name.localeCompare(b.name, 'ko', {numeric:true}));
+  e.target.value = '';
+  if (!list.length) return;
+  S.ctx = S.ctx || new (window.AudioContext || window.webkitAudioContext)();
+  $('total').textContent = '불러오는 중…';
+  const bad = [];
+  for (const f of list) {
+    try {
+      const ab = await f.arrayBuffer();
+      const buf = await new Promise((ok, no) => S.ctx.decodeAudioData(ab, ok, no));
+      S.files.push({name:f.name, buf});
+    } catch(err) { bad.push(f.name); }
+  }
+  renderFiles();
+  if (bad.length) $('total').textContent += ' · 읽지 못한 파일: ' + bad.join(', ');
+});
+
+function renderFiles(){
+  $('files').innerHTML = S.files.map((f,i) =>
+    `<li><span><b>${i+1}</b>${esc(f.name)}</span><b>${fmt(f.buf.duration)}</b>
+      <button data-a="up" data-i="${i}" ${i?'':'disabled'}>▲</button>
+      <button data-a="down" data-i="${i}" ${i<S.files.length-1?'':'disabled'}>▼</button>
+      <button data-a="del" data-i="${i}">✕</button></li>`).join('');
+  merge();
+}
+
+$('files').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const i = +b.dataset.i, f = S.files;
+  if (b.dataset.a === 'up') [f[i-1], f[i]] = [f[i], f[i-1]];
+  if (b.dataset.a === 'down') [f[i+1], f[i]] = [f[i], f[i+1]];
+  if (b.dataset.a === 'del') f.splice(i, 1);
+  renderFiles();
+});
+$('gap').addEventListener('change', merge);
+
+// 여러 파일을 하나로 이어 붙이기 (모노)
+function merge(){
+  if (!S.files.length) { S.buf = null; $('go').disabled = true; $('total').textContent = '파일을 추가해 주세요.'; return; }
+  const sr = S.ctx.sampleRate, gap = Math.round(+$('gap').value * sr);
+  let len = 0;
+  S.files.forEach((f,i) => len += f.buf.length + (i ? gap : 0));
+  const out = S.ctx.createBuffer(1, len, sr), o = out.getChannelData(0);
+  let pos = 0;
+  S.files.forEach((f,i) => {
+    if (i) pos += gap;
+    const ch = f.buf.numberOfChannels, n = f.buf.length;
+    for (let c = 0; c < ch; c++) {
+      const d = f.buf.getChannelData(c);
+      for (let k = 0; k < n; k++) o[pos+k] += d[k] / ch;
+    }
+    pos += n;
+  });
+  S.buf = out;
+  $('go').disabled = false;
+  $('total').textContent = `총 ${S.files.length}개 · ${fmt(out.duration)} (순서대로 이어서 재생돼요)`;
+  analyze();
+}
+
+/* ---------- 2. 음성 구간 분석 → 대본 글자 타이밍 ---------- */
+function speechSegments(buf){
+  const d = buf.getChannelData(0), sr = buf.sampleRate, hop = Math.round(sr * 0.02);
+  const n = Math.floor(d.length / hop), rms = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    let s = 0; const st = i * hop;
+    for (let k = 0; k < hop; k++) { const v = d[st+k]; s += v*v; }
+    rms[i] = Math.sqrt(s / hop);
+  }
+  const sorted = Array.from(rms).sort((a,b) => a-b);
+  const q = p => sorted[Math.min(n-1, Math.floor(p*n))] || 0;
+  const floor = q(0.1), hi = q(0.9);
+  const thr = floor + (hi - floor) * 0.18;
+  const on = Array.from(rms, v => v > thr);
+  // 짧은 끊김(0.16초 미만)은 말하는 중으로, 아주 짧은 소리(0.08초 미만)는 잡음으로 처리
+  const fill = (val, maxLen) => {
+    let i = 0;
+    while (i < n) {
+      if (on[i] === val) { i++; continue; }
+      let j = i; while (j < n && on[j] !== val) j++;
+      if (i > 0 && j < n && (j - i) < maxLen) for (let k = i; k < j; k++) on[k] = val;
+      i = j;
+    }
+  };
+  fill(true, 8); fill(false, 4);
+  const segs = [];
+  for (let i = 0; i < n; ) {
+    if (!on[i]) { i++; continue; }
+    let j = i; while (j < n && on[j]) j++;
+    segs.push([i*0.02, j*0.02]); i = j;
+  }
+  return segs;
+}
+
+const isSyl = ch => /[\p{L}\p{N}]/u.test(ch);
+const isBreak = ch => /[.!?,…。\n]/.test(ch);
+
+function analyze(){
+  const text = $('script').value;
+  S.times = null;
+  if (!S.buf || !text.trim()) { $('syncInfo').textContent = '녹음에서 말하는 구간과 쉬는 구간을 찾아 대본 글자와 맞춰요.'; return; }
+  const segs = speechSegments(S.buf);
+  if (!segs.length) { $('syncInfo').textContent = '녹음에서 목소리를 찾지 못했어요.'; return; }
+  const chars = [...text];
+  const syl = []; chars.forEach((c,i) => isSyl(c) && syl.push(i));
+  const N = syl.length;
+  if (!N) return;
+
+  // 말하는 시간 누적표 (쉬는 구간은 건너뜀)
+  const cum = [0]; segs.forEach(s => cum.push(cum[cum.length-1] + (s[1]-s[0])));
+  const T = cum[cum.length-1];
+  const toAbs = a => { // 누적 말하기 시간 → 실제 시간
+    for (let k = 0; k < segs.length; k++) if (a <= cum[k+1]) return segs[k][0] + (a - cum[k]);
+    return segs[segs.length-1][1];
+  };
+
+  // 문장 끝(마침표·쉼표·줄바꿈) 뒤 음절 위치
+  const bounds = [];
+  let sIdx = 0;
+  chars.forEach((c,i) => {
+    while (sIdx < N && syl[sIdx] < i) sIdx++;
+    if (isBreak(c) && sIdx > 0 && sIdx < N && bounds[bounds.length-1] !== sIdx) bounds.push(sIdx);
+  });
+
+  // 쉬는 구간(0.2초 이상) 목록: 말하기 누적시간 기준 위치
+  const pauses = [];
+  for (let k = 0; k < segs.length-1; k++) if (segs[k+1][0] - segs[k][1] >= 0.2) pauses.push({a:cum[k+1], len:segs[k+1][0]-segs[k][1]});
+
+  // 문장 끝을 가까운 쉬는 구간에 맞춤 (앵커)
+  const anchors = [[0, 0]]; let pi = 0;
+  const win = Math.max(1.2, T * 0.08);
+  for (const b of bounds) {
+    const e = b / N * T;
+    let best = -1, bd = Infinity;
+    for (let k = pi; k < pauses.length; k++) {
+      const dd = Math.abs(pauses[k].a - e);
+      if (pauses[k].a - e > win) break;
+      if (dd < win && dd - pauses[k].len * 0.5 < bd) { bd = dd - pauses[k].len * 0.5; best = k; }
+    }
+    if (best >= 0 && pauses[best].a > anchors[anchors.length-1][1]) { anchors.push([b, pauses[best].a]); pi = best + 1; }
+  }
+  anchors.push([N, T]);
+
+  // 앵커 사이 음절을 고르게 배치
+  const sylT = new Float32Array(N);
+  for (let k = 0; k < anchors.length-1; k++) {
+    const [b0, a0] = anchors[k], [b1, a1] = anchors[k+1];
+    for (let j = b0; j < b1; j++) sylT[j] = toAbs(a0 + (j - b0 + 0.5) / (b1 - b0) * (a1 - a0));
+  }
+  // 글자마다 시간 (공백·문장부호는 다음 음절 시간)
+  const times = new Float32Array(chars.length);
+  let nx = N - 1;
+  for (let i = chars.length - 1; i >= 0; i--) {
+    while (nx > 0 && syl[nx-1] >= i) nx--;
+    times[i] = syl[nx] >= i ? sylT[nx] : sylT[N-1];
+  }
+  S.times = times;
+  $('syncInfo').textContent = `말하는 구간 ${segs.length}개 · 쉬는 구간 ${pauses.length}개를 찾아 대본 ${N}음절과 맞췄어요. 문장 끝 ${anchors.length-2}곳을 쉬는 지점에 맞췄어요.`;
+}
+
+/* ---------- 3. 카메라 ---------- */
+async function openCamera(){
+  if (S.stream) S.stream.getTracks().forEach(t => t.stop());
+  const wide = $('aspect').value === 'wide';
+  S.stream = await navigator.mediaDevices.getUserMedia({
+    video: {facingMode:'user', width:{ideal:1920}, height:{ideal: wide ? 1440 : 1080}, frameRate:{ideal:30}},
+    audio: false
+  });
+  const tr = S.stream.getVideoTracks()[0];
+  const caps = tr.getCapabilities ? tr.getCapabilities() : {};
+  const z = $('zoom');
+  if (caps.zoom && caps.zoom.max > caps.zoom.min) {
+    z.min = caps.zoom.min; z.max = Math.min(caps.zoom.max, caps.zoom.min * 4); z.value = caps.zoom.min;
+    try { await tr.applyConstraints({advanced:[{zoom:caps.zoom.min}]}); } catch(e){}
+    $('zoomRow').classList.remove('hide');
+  } else $('zoomRow').classList.add('hide');
+  S.camAspect = $('aspect').value;
+}
+$('zoom').addEventListener('input', () => {
+  const tr = S.stream && S.stream.getVideoTracks()[0];
+  if (tr) tr.applyConstraints({advanced:[{zoom:+$('zoom').value}]}).catch(()=>{});
+});
+
+function buildText(){
+  const chars = [...($('script').value || '(대본이 비어 있어요)')];
+  $('text').innerHTML = chars.map(c => `<span>${esc(c)}</span>`).join('');
+  S.spans = [...$('text').children];
+  $('text').style.fontSize = $('fontSize').value + 'px';
+  resetText();
+}
+function resetText(){
+  S.spans.forEach(s => s.className = '');
+  S.done = -1; S.y = 0; $('scroller').scrollTop = 0;
+}
+
 $('go').addEventListener('click', async () => {
   $('setupMsg').textContent = '';
   try {
     if (S.ctx.state === 'suspended') await S.ctx.resume();
-    if (!S.stream) {
-      S.stream = await navigator.mediaDevices.getUserMedia({
-        video: {facingMode:'user', width:{ideal:1080}, height:{ideal:1920}, frameRate:{ideal:30}},
-        audio: false
-      });
-    }
+    if (!S.stream || S.camAspect !== $('aspect').value) await openCamera();
     $('cam').srcObject = S.stream;
     await $('cam').play().catch(()=>{});
-    $('text').textContent = $('script').value || '(대본이 비어 있어요)';
-    $('text').style.fontSize = $('fontSize').value + 'px';
-    $('scroller').scrollTop = 0;
+    if (!S.times) analyze();
+    buildText();
     $('time').textContent = '00:00 / ' + fmt(S.buf.duration);
     $('setup').classList.add('hide'); $('stage').classList.remove('hide');
   } catch(err) {
-    $('setupMsg').textContent = '카메라를 켤 수 없어요. Safari에서 https 주소로 열었는지, 설정 → Safari → 카메라가 허용인지 확인해 주세요.';
+    $('setupMsg').textContent = '카메라를 켤 수 없어요. Safari 주소창의 가가(aA) → 웹사이트 설정 → 카메라를 허용으로 바꿔 주세요.';
   }
 });
 
 $('back').addEventListener('click', () => { if (S.busy) return; $('stage').classList.add('hide'); $('setup').classList.remove('hide'); });
 
-// 스크롤 + 시간 표시
+/* ---------- 재생 중 스크롤 ---------- */
+function readY(){
+  return $('readline').getBoundingClientRect().top - $('scroller').getBoundingClientRect().top;
+}
 function tick(){
   const t = S.ctx.currentTime - S.t0, d = S.buf.duration, sc = $('scroller');
-  const max = sc.scrollHeight - sc.clientHeight;
-  if ($('mode').value === 'auto') sc.scrollTop = Math.min(1, t / d) * max;
-  else sc.scrollTop = t * Number($('speed').value);
+  if ($('mode').value === 'sync' && S.times && S.spans.length === S.times.length) {
+    const tl = t + $('lead').value / 10;
+    let lo = 0, hi = S.times.length - 1, cur = -1;
+    while (lo <= hi) { const m = (lo+hi) >> 1; if (S.times[m] <= tl) { cur = m; lo = m+1; } else hi = m-1; }
+    if (cur > S.done) { for (let i = S.done + 1; i <= cur; i++) S.spans[i].className = 'd'; S.done = cur; }
+    const nextI = Math.min(S.spans.length - 1, cur + 1);
+    const sp = S.spans[nextI];
+    const target = sp.offsetTop + $('text').offsetTop - readY();
+    S.y += (target - S.y) * 0.12;
+    sc.scrollTop = S.y;
+  } else if ($('mode').value === 'manual') {
+    sc.scrollTop = t * Number($('speed').value);
+  } else {
+    sc.scrollTop = Math.min(1, t / d) * (sc.scrollHeight - sc.clientHeight);
+  }
   $('time').textContent = fmt(t) + ' / ' + fmt(d);
   S.raf = requestAnimationFrame(tick);
 }
@@ -187,8 +412,8 @@ function playAudio(toRecorder){
   src.connect(S.ctx.destination);
   if (toRecorder) src.connect(toRecorder);
   src.onended = () => { if ($('autoStop').checked || S.practice) setTimeout(stopAll, 400); };
-  S.src = src; S.t0 = S.ctx.currentTime; src.start();
-  $('scroller').scrollTop = 0; cancelAnimationFrame(S.raf); tick();
+  S.src = src; resetText(); S.t0 = S.ctx.currentTime; src.start();
+  cancelAnimationFrame(S.raf); tick();
 }
 
 async function countdown(){
@@ -198,7 +423,6 @@ async function countdown(){
   c.classList.add('hide');
 }
 
-// 연습 (녹화 없이)
 $('practice').addEventListener('click', async () => {
   if (S.busy) { stopAll(); return; }
   if (S.ctx.state === 'suspended') await S.ctx.resume();
@@ -206,7 +430,6 @@ $('practice').addEventListener('click', async () => {
   await countdown(); playAudio(null);
 });
 
-// 녹화
 $('rec').addEventListener('click', async () => {
   if (S.busy) { stopAll(); return; }
   if (S.ctx.state === 'suspended') await S.ctx.resume();
@@ -218,7 +441,7 @@ $('rec').addEventListener('click', async () => {
   const type = types.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
   S.ext = type.includes('webm') ? 'webm' : 'mp4';
   try { S.rec = new MediaRecorder(new MediaStream(tracks), type ? {mimeType:type, videoBitsPerSecond:8000000} : undefined); }
-  catch(err) { S.busy = false; alert('이 브라우저에서는 녹화가 안 돼요. iOS를 최신으로 업데이트해 주세요.'); return; }
+  catch(err) { S.busy = false; $('practice').disabled = false; $('back').disabled = false; $('time').textContent = '이 브라우저에서는 녹화가 안 돼요. iOS를 업데이트해 주세요.'; return; }
   S.chunks = [];
   S.rec.ondataavailable = e => e.data.size && S.chunks.push(e.data);
   S.rec.onstop = showResult;
@@ -240,7 +463,7 @@ function stopAll(){
   S.practice = false;
 }
 
-// 3. 결과
+/* ---------- 결과 ---------- */
 function showResult(){
   S.blob = new Blob(S.chunks, {type: S.rec.mimeType || ('video/' + S.ext)});
   const out = $('out'); if (out.src) URL.revokeObjectURL(out.src);
@@ -252,7 +475,7 @@ function showResult(){
 $('retake').addEventListener('click', () => {
   $('out').pause();
   $('result').classList.add('hide'); $('stage').classList.remove('hide');
-  $('scroller').scrollTop = 0; $('time').textContent = '00:00 / ' + fmt(S.buf.duration);
+  resetText(); $('time').textContent = '00:00 / ' + fmt(S.buf.duration);
 });
 
 $('save').addEventListener('click', async () => {
